@@ -13,7 +13,9 @@ export function useDesktopFeatureName() {
 type DesktopPageLayoutProps = Readonly<{
   headerProps: ComponentProps<typeof DesktopGlobalHeader>
   navigation: ReactNode
+  banner?: ReactNode
   currentFeatureName: string
+  onNavigate?: (route: string) => void
   primaryNavigation?: Readonly<{
     scope: PrimaryNavigationScope
     activeItem?: string
@@ -24,7 +26,9 @@ type DesktopPageLayoutProps = Readonly<{
 export function DesktopPageLayout({
   headerProps,
   navigation,
+  banner,
   currentFeatureName,
+  onNavigate,
   primaryNavigation,
   children,
 }: DesktopPageLayoutProps) {
@@ -40,6 +44,7 @@ export function DesktopPageLayout({
     <DesktopFeatureNameContext.Provider value={currentFeatureName}>
       <div className="desktop-page desktop-page-layout">
         <DesktopGlobalHeader {...headerProps} onMenuClick={handleMenuClick} />
+        {banner}
         <div className="desktop-page-layout__body">
           <aside className="desktop-page-layout__navigation">{navigation}</aside>
           <main className="desktop-page-layout__settings">{children}</main>
@@ -50,6 +55,7 @@ export function DesktopPageLayout({
             scope={scope}
             activeItem={primaryNavigation?.activeItem}
             location={headerProps.location}
+            onNavigate={onNavigate}
             onClose={() => setIsPrimaryNavigationOpen(false)}
           />
         )}

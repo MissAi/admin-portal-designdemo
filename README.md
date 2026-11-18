@@ -27,6 +27,14 @@ npm run dev -- --host 0.0.0.0 --port 5175
 
 提示：`localhost` 预览链接只有在本机开发服务器运行时才可用。电脑重启、睡眠恢复或关闭终端后，需要重新执行上面的命令。
 
+### Payment-Based Pricing prototype
+
+在桌面版 **Location Setup** 左侧导航对比两个方案：
+
+- **Payment-Based Pricing 1**：使用 Radio 卡片选择定价模式。
+- **Payment-Based Pricing 2**：展开 Dropdown 时，每个选项显示图标、标题和说明；收起时只显示选中项标题，默认为 **None**。
+- 两个方案共用相同的配置。保存仅作用于当前页面会话，不连接后端。
+
 ### 2. 构建生产版本
 ```bash
 npm run build

@@ -59,6 +59,7 @@ type DesktopPrimaryNavigationProps = Readonly<{
   scope: PrimaryNavigationScope
   activeItem?: string
   location?: string
+  onNavigate?: (route: string) => void
   onClose: () => void
 }>
 
@@ -67,6 +68,7 @@ export function DesktopPrimaryNavigation({
   scope,
   activeItem,
   location,
+  onNavigate,
   onClose,
 }: DesktopPrimaryNavigationProps) {
   const navigate = useNavigate()
@@ -86,7 +88,8 @@ export function DesktopPrimaryNavigation({
       if (item.label === 'Location Setup' && location) {
         route = `${item.route}?location=${encodeURIComponent(location)}`
       }
-      void navigate(route)
+      if (onNavigate) onNavigate(route)
+      else void navigate(route)
     }
     onClose()
   }

@@ -14,11 +14,12 @@ import { DesktopPageLayout } from './DesktopPageLayout'
 import { DesktopReceiptLineSettings, type ReceiptLine } from './DesktopReceiptLineSettings'
 import { DesktopSettingsArea } from './DesktopSettingsArea'
 import { DesktopSideNavigation } from './DesktopSideNavigation'
+import { getDedicatedLocationSetupPath, getLocationSetupRoute, LOCATION_SETTINGS_NAV, LOCATION_SETUP_LOCATIONS } from './locationSettingsNavigation'
 import './DesktopPage.css'
 import './CustomerReceiptDesktopApp.css'
 
-const LOCATIONS = ['All locations', 'Ange - Mobile Save', 'Gioia Loc', 'Gioia Loc RN', 'Rebecca APv2', 'Rebecca Loc', 'Rebecca Loc RN']
-const SETTINGS_NAV = ['Settings', 'Online Ordering', 'App Ordering', 'Dual Pricing', 'Rooms', 'Custom Tender', 'Paid In & Out Types', 'Payout Apportions', 'Tip Out Types', 'Dayparts', 'Payment Gateway', 'Staff', 'Job Types', 'Labor Categories', 'Scheduled Shifts', 'Permissions', 'Report Access', 'Break Types', 'Time Punches', 'Clock In Messages', 'Authorized Devices', 'Payment Terminals', 'Printers', 'Display Formats', 'Customer Receipt', 'Quickbooks']
+const LOCATIONS = LOCATION_SETUP_LOCATIONS
+const SETTINGS_NAV = LOCATION_SETTINGS_NAV
 const RECEIPT_TABS = [
   { label: 'Display', dataTarget: 'receipt-display' },
   { label: 'Receipt Editor', dataTarget: 'receipt-editor' },
@@ -131,7 +132,7 @@ const CustomerReceiptDesktopApp: FC = () => {
   const [searchParams] = useSearchParams()
   const requestedLocation = searchParams.get('location')
   const [location, setLocation] = useState(requestedLocation && LOCATIONS.includes(requestedLocation) ? requestedLocation : 'Ange - Mobile Save')
-  const [section, setSection] = useState('Customer Receipt')
+  const [section, setSection] = useState(searchParams.get('section') || 'Customer Receipt')
   const [tab, setTab] = useState('receipt-display')
   const [settings, setSettings] = useState<Record<string, boolean>>({ ...DEFAULT_DISPLAY_SETTINGS })
   const [hasUnsavedReceiptChanges, setHasUnsavedReceiptChanges] = useState(false)
@@ -153,13 +154,21 @@ const CustomerReceiptDesktopApp: FC = () => {
       setPendingSection(nextSection)
       return
     }
+    if (getDedicatedLocationSetupPath(nextSection)) {
+      void navigate(getLocationSetupRoute(nextSection, location))
+      return
+    }
     setSection(nextSection)
   }
   const leaveWithoutSaving = () => {
     if (!pendingSection) return
     setSettings({ ...DEFAULT_DISPLAY_SETTINGS })
     setHasUnsavedReceiptChanges(false)
-    setSection(pendingSection)
+    if (getDedicatedLocationSetupPath(pendingSection)) {
+      void navigate(getLocationSetupRoute(pendingSection, location))
+    } else {
+      setSection(pendingSection)
+    }
     setPendingSection(null)
   }
 
