@@ -32,7 +32,7 @@ npm run dev -- --host 0.0.0.0 --port 5175
 访问 `http://localhost:5175/#/d/payment-gateway`，或在桌面版 Location Setup 的左侧导航选择 **Payment Gateway**。
 
 - 按 Figma（node `43106:330436`）更新：一个 **Settings** tab，内含 **In-Store Settings** 和 **Online Settings**；各下拉内容与 Figma 旁边标注的 dropdown menu 一致。
-- EMV Solution 选 **PAX** 时出现 **PAX Interface**，默认 Heartland SDK（Figma 未标注其他选项），MSR Gateway 只提供 None / BridgePay / Monetary。Bypass 默认 None。
+- EMV Solution 选 **PAX** 时出现 **PAX Interface**，可选 Heartland SDK / Legacy (Stable)，默认 Legacy (Stable)，MSR Gateway 只提供 None / BridgePay / Monetary。Bypass 默认 None。
 - EMV 选 **None** 时 Bypass 固定为 None 并 disable，MSR Gateway 可在 Datacap / BridgePay / Monetary 中任选。
 - EMV 选 **Monetary/Datacap Trancloud** 时 MSR Gateway 只提供 Monetary / Datacap；Monetary 与 Datacap 视为同一处理方，Bypass 选 Datacap 时 MSR Gateway 锁定为 Datacap。
 - EMV 选 **DC Direct** 时 Bypass 与 MSR Gateway 都锁定为 Datacap，Moby Gateway 只提供 None / Portico。
@@ -40,6 +40,7 @@ npm run dev -- --host 0.0.0.0 --port 5175
 - EMV = PAX 且 Bypass = Portico 时新增必填的 **Portico Credentials** tab，Site ID、License ID、Device ID、Username、Password 均必填；条件不满足时该 tab 隐藏并清空凭据。
 - Transaction Method 与 Online Gateway 为必填。Save 在必填项完整且有改动时启用；Discard 恢复最近一次保存值；离开页面前提示未保存更改。保存仅用于当前页面会话，不连接真实支付服务，不持久化支付凭据；刷新或重新进入会重置。
 - 待定：Figma 备注 “once UPA is selected, should MSR be hidden?” 尚未实现。
+- 首次成功保存后，Discard Changes 旁显示 Audit Trail；当前原型不提供审计记录详情。
 - 规则验证：`npm run test:payment-gateway`。
 
 ### Payment-Based Pricing prototype

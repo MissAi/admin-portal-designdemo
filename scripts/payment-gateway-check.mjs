@@ -42,7 +42,8 @@ for (const emv of EMV_OPTIONS) for (const bypass of BYPASS_OPTIONS) {
 }
 
 let draft = changePaymentSettings(EMPTY_PAYMENT_SETTINGS, { emv: 'PAX' })
-assert.equal(draft.paxInterface, 'Heartland SDK')
+assert.equal(draft.paxInterface, 'Legacy (Stable)')
+assert.equal(changePaymentSettings(draft, { paxInterface: 'Heartland SDK' }).paxInterface, 'Heartland SDK')
 draft = changePaymentSettings(draft, { emv: 'DC Direct' })
 assert.equal(draft.paxInterface, '')
 

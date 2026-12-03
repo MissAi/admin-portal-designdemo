@@ -2,6 +2,10 @@
   gap: 0;
 }
 
+.payment-settings .desktop-settings-area__feature-title {
+  display: block;
+}
+
 .payment-settings .desktop-settings-area__secondary-header {
   margin-top: 16px;
 }
@@ -77,54 +81,58 @@
   gap: 16px;
 }
 
-.payment-discard {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  border: 0;
-  padding: 8px;
-  background: transparent;
-  color: #262aff;
-  font: inherit;
-  cursor: pointer;
-}
-
-.payment-discard:disabled {
+.payment-discard-action button:disabled {
   color: #8c8c96;
   cursor: default;
 }
 
-.payment-discard:focus-visible {
+.payment-discard-action button:focus-visible {
   outline: 2px solid #262aff;
   outline-offset: 2px;
   border-radius: 4px;
 }
 
-.payment-discard-action {
+.payment-discard-action__icons,
+.payment-discard-action__labels {
   display: flex;
   align-items: center;
+  gap: 12px;
 }
 
-.payment-discard--labeled {
+.payment-discard-action .rbd-actions__icon-divider {
+  flex: 0 0 1px;
+}
+
+.payment-audit-icon {
+  background-color: currentColor;
+  mask: url('/icons/audit-trail.svg') center / contain no-repeat;
+}
+
+.payment-discard-action__icons .payment-audit-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.payment-discard-action__labels {
   display: none;
 }
 
 @media (min-width: 1800px) {
-  .payment-discard-action__icon {
+  .payment-discard-action__icons {
     display: none;
   }
 
-  .payment-discard--labeled {
-    display: inline-flex;
+  .payment-discard-action__labels {
+    display: flex;
   }
 }
 
-.payment-save-status {
-  font-size: 13px;
-  color: #425466;
-}
-
 @media (max-width: 767px) {
+  .payment-actions,
+  .payment-discard-action__icons {
+    gap: 8px;
+  }
+
   .payment-form__grid {
     grid-template-columns: 1fr;
   }
@@ -134,7 +142,4 @@
     padding: 12px;
   }
 
-  .payment-save-status {
-    max-width: 160px;
-  }
 }

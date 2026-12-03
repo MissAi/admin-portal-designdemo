@@ -118,11 +118,11 @@ function PaymentGatewaySettings({ location }: Readonly<{ location: string }>) {
   const [draft, setDraft] = useState<PaymentSettings>(saved)
   const [selectedTab, setSelectedTab] = useState(SETTINGS_TAB.dataTarget)
   const [pendingRoute, setPendingRoute] = useState<string | null>(null)
-  const [status, setStatus] = useState('')
+  const [hasSaved, setHasSaved] = useState(false)
   const isDirty = JSON.stringify(saved) !== JSON.stringify(draft)
   const showCredentials = needsPorticoCredentials(draft)
   const tab = showCredentials ? selectedTab : SETTINGS_TAB.dataTarget
-  const updateDraft = (patch: Partial<PaymentSettings>) => { setDraft((current) => changePaymentSettings(current, patch)); setStatus('') }
+  const updateDraft = (patch: Partial<PaymentSettings>) => { setDraft((current) => changePaymentSettings(current, patch)) }
   useEffect(() => {
     const preventClose = (event: BeforeUnloadEvent) => {
       if (isDirty) { event.preventDefault(); event.returnValue = '' }
@@ -134,10 +134,31 @@ function PaymentGatewaySettings({ location }: Readonly<{ location: string }>) {
     if (isDirty) setPendingRoute(route)
     else void navigate(route)
   }
-  const discard = () => { setDraft({ ...saved }); setSelectedTab(SETTINGS_TAB.dataTarget); setStatus('Changes discarded.') }
-  const discardButton = (showLabel: boolean) => <button type="button" className={`payment-discard${showLabel ? ' payment-discard--labeled' : ' payment-discard--icon'}`} aria-label="Discard changes" disabled={!isDirty} onClick={discard}>
-    <DiscardChangesIcon disabled={!isDirty} tone={isDirty ? 'action' : 'neutral'} />{showLabel && <span>Discard Changes</span>}
-  </button>
+  const discard = () => { setDraft({ ...saved }); setSelectedTab(SETTINGS_TAB.dataTarget) }
+  const save = () => {
+    setSaved({ ...draft })
+    setHasSaved(true)
+  }
+  const actionButton = (action: 'discard' | 'audit', showLabel: boolean) => {
+    const isDiscard = action === 'discard'
+    const label = isDiscard ? 'Discard Changes' : 'Audit Trail'
+    const button = <button type="button" className={showLabel ? 'rbd-label-btn' : 'rbd-icon-btn rbd-icon-btn--plain'}
+      aria-label={label} disabled={isDiscard && !isDirty}
+      onClick={isDiscard ? discard : undefined}>
+      {isDiscard
+        ? <DiscardChangesIcon size={showLabel ? 16 : 18} disabled={!isDirty} tone={isDirty ? 'action' : 'neutral'} />
+        : <span className="rbd-action-icon payment-audit-icon" aria-hidden="true" />}
+      {showLabel && <span>{label}</span>}
+    </button>
+    return showLabel ? button : <VegaTooltip text={label} trigger="hover" placement="top">{button}</VegaTooltip>
+  }
+  const actionRow = (showLabel: boolean) => <>
+    {actionButton('discard', showLabel)}
+    {hasSaved && <>
+      <span className="rbd-actions__icon-divider" aria-hidden="true" />
+      {actionButton('audit', showLabel)}
+    </>}
+  </>
   return <DesktopPageLayout
     headerProps={{ title: 'Redwood Grill', subtitle: 'Location Setup', location, locations: LOCATION_SETUP_LOCATIONS,
       onLocationSelect: (next) => {
@@ -152,12 +173,11 @@ function PaymentGatewaySettings({ location }: Readonly<{ location: string }>) {
   >
     <DesktopSettingsArea className="payment-settings" ariaLabel="Payment gateway settings"
       header={<div className="payment-actions">
-        <span role="status" className="payment-save-status">{status}</span>
         <div className="payment-discard-action" role="toolbar" aria-label="Payment settings actions">
-          <VegaTooltip className="payment-discard-action__icon" text="Discard Changes" trigger="hover" placement="top">{discardButton(false)}</VegaTooltip>
-          {discardButton(true)}
+          <div className="payment-discard-action__icons">{actionRow(false)}</div>
+          <div className="payment-discard-action__labels">{actionRow(true)}</div>
         </div>
-        <PageSaveButton size="small" isDirty={isDirty && paymentSettingsComplete(draft)} onSave={() => { setSaved({ ...draft }); setStatus('Payment gateway settings saved for this session.') }} />
+        <PageSaveButton size="small" isDirty={isDirty && paymentSettingsComplete(draft)} onSave={save} />
       </div>}
       secondaryHeader={<VegaTabGroup className="payment-tabs" variant="primary" gap="size-8" showCloseButton={false}
         tabItems={showCredentials ? [SETTINGS_TAB, CREDENTIALS_TAB] : [SETTINGS_TAB]} selectedTabDataTarget={tab}

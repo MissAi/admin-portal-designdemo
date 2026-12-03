@@ -1,6 +1,6 @@
 export const EMV_OPTIONS = ['None', 'PAX', 'Pay App/UPA', 'Monetary/Datacap Trancloud', 'DC Direct'] as const
 export const BYPASS_OPTIONS = ['None', 'TSYS', 'Datacap', 'Portico'] as const
-export const PAX_INTERFACE_OPTIONS = ['Heartland SDK'] as const
+export const PAX_INTERFACE_OPTIONS = ['Heartland SDK', 'Legacy (Stable)'] as const
 export const MSR_GATEWAY_OPTIONS = ['Datacap', 'BridgePay', 'Monetary'] as const
 export const MOBY_GATEWAY_OPTIONS = ['TSYS', 'Portico'] as const
 export const TRANSACTION_OPTIONS = ['Auth/Capture', 'Sale/Adjust'] as const
@@ -71,7 +71,7 @@ export function needsPorticoCredentials(settings: Pick<PaymentSettings, 'emv' | 
 
 export function changePaymentSettings(current: PaymentSettings, patch: Partial<PaymentSettings>): PaymentSettings {
   const next = { ...current, ...patch }
-  if (next.emv !== current.emv) next.paxInterface = next.emv === 'PAX' ? 'Heartland SDK' : ''
+  if (next.emv !== current.emv) next.paxInterface = next.emv === 'PAX' ? 'Legacy (Stable)' : ''
   if (!needsPorticoCredentials(next)) CREDENTIAL_FIELDS.forEach((field) => { next[field] = '' })
   return next
 }
