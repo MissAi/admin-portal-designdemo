@@ -38,7 +38,7 @@ npm run dev -- --host 0.0.0.0 --port 5175
 - EMV 选 **DC Direct** 时 Bypass 与 MSR Gateway 都锁定为 Datacap，Moby Gateway 只提供 None / Portico。
 - Bypass 选 **Portico** / **TSYS** 时 Moby Gateway 锁定为相同值。锁定解除或选项恢复后，回到之前的手动选择。
 - EMV = PAX 且 Bypass = Portico 时新增必填的 **Portico Credentials** tab，Site ID、License ID、Device ID、Username、Password 均必填；条件不满足时该 tab 隐藏并清空凭据。
-- Transaction Method 与 Online Gateway 为必填。Save 在必填项完整且有改动时启用；Discard 恢复最近一次保存值；离开页面前提示未保存更改。保存仅用于当前页面会话，不连接真实支付服务，不持久化支付凭据；刷新或重新进入会重置。
+- Transaction Method 与 Online Gateway 为必填；勾选 MSR / Moby 后，对应的 MSR Gateway / Moby Gateway 也变为必填（已锁定的值视为已填）。MSR Gateway / Moby Gateway 被联动锁定时，对应的 MSR / Moby 自动勾选；用户仍可取消勾选，取消后清空 Gateway 的值并去掉必填。未联动时保持原本的勾选状态。Save 在必填项完整且有改动时启用；Discard 恢复最近一次保存值；离开页面前提示未保存更改。保存仅用于当前页面会话，不连接真实支付服务，不持久化支付凭据；刷新或重新进入会重置。
 - 待定：Figma 备注 “once UPA is selected, should MSR be hidden?” 尚未实现。
 - 首次成功保存后，Discard Changes 旁显示 Audit Trail；当前原型不提供审计记录详情。
 - 规则验证：`npm run test:payment-gateway`。

@@ -36,8 +36,9 @@ export type LinkedField = { value: string; options: readonly string[]; disabled:
 
 const TRANCLOUD = 'Monetary/Datacap Trancloud'
 
-function linked(choice: string, options: readonly string[], locked: string | null = null): LinkedField {
-  if (locked !== null) return { value: locked, options: [locked], disabled: true }
+function linked(choice: string, options: readonly string[], locked: string | null = null, active = true): LinkedField {
+  // A locked gateway only shows its value while its feature checkbox is on.
+  if (locked !== null) return { value: active ? locked : '', options: [locked], disabled: true }
   // A stored choice that the current EMV solution no longer offers is shown as unselected.
   return { value: options.includes(choice) ? choice : '', options, disabled: false }
 }
@@ -48,21 +49,34 @@ export function getBypassField(settings: Pick<PaymentSettings, 'emv' | 'bypass'>
   return linked(settings.bypass, BYPASS_OPTIONS)
 }
 
-export function getMsrGatewayField(settings: Pick<PaymentSettings, 'emv' | 'bypass' | 'msrGateway'>) {
-  const bypass = getBypassField(settings).value
-  if (settings.emv === 'DC Direct') return linked(settings.msrGateway, MSR_GATEWAY_OPTIONS, 'Datacap')
+type GatewaySetup = { options: readonly string[]; lock: string | null }
+
+function msrSetup(settings: Pick<PaymentSettings, 'emv' | 'bypass'>): GatewaySetup {
+  if (settings.emv === 'DC Direct') return { options: MSR_GATEWAY_OPTIONS, lock: 'Datacap' }
   if (settings.emv === TRANCLOUD) {
     // Monetary and Datacap are the same processor; Bypass lists it as Datacap.
-    return linked(settings.msrGateway, ['Monetary', 'Datacap'], bypass === 'Datacap' ? 'Datacap' : null)
+    return { options: ['Monetary', 'Datacap'], lock: getBypassField(settings).value === 'Datacap' ? 'Datacap' : null }
   }
-  if (settings.emv === 'PAX') return linked(settings.msrGateway, ['None', 'BridgePay', 'Monetary'])
-  return linked(settings.msrGateway, MSR_GATEWAY_OPTIONS)
+  if (settings.emv === 'PAX') return { options: ['None', 'BridgePay', 'Monetary'], lock: null }
+  return { options: MSR_GATEWAY_OPTIONS, lock: null }
 }
 
-export function getMobyGatewayField(settings: Pick<PaymentSettings, 'emv' | 'bypass' | 'mobyGateway'>) {
+function mobySetup(settings: Pick<PaymentSettings, 'emv' | 'bypass'>): GatewaySetup {
   const bypass = getBypassField(settings).value
-  const options = settings.emv === 'DC Direct' ? ['None', 'Portico'] : MOBY_GATEWAY_OPTIONS
-  return linked(settings.mobyGateway, options, bypass === 'Portico' || bypass === 'TSYS' ? bypass : null)
+  return {
+    options: settings.emv === 'DC Direct' ? ['None', 'Portico'] : MOBY_GATEWAY_OPTIONS,
+    lock: bypass === 'Portico' || bypass === 'TSYS' ? bypass : null,
+  }
+}
+
+export function getMsrGatewayField(settings: Pick<PaymentSettings, 'emv' | 'bypass' | 'msr' | 'msrGateway'>) {
+  const { options, lock } = msrSetup(settings)
+  return linked(settings.msrGateway, options, lock, settings.msr)
+}
+
+export function getMobyGatewayField(settings: Pick<PaymentSettings, 'emv' | 'bypass' | 'moby' | 'mobyGateway'>) {
+  const { options, lock } = mobySetup(settings)
+  return linked(settings.mobyGateway, options, lock, settings.moby)
 }
 
 export function needsPorticoCredentials(settings: Pick<PaymentSettings, 'emv' | 'bypass'>) {
@@ -72,11 +86,20 @@ export function needsPorticoCredentials(settings: Pick<PaymentSettings, 'emv' | 
 export function changePaymentSettings(current: PaymentSettings, patch: Partial<PaymentSettings>): PaymentSettings {
   const next = { ...current, ...patch }
   if (next.emv !== current.emv) next.paxInterface = next.emv === 'PAX' ? 'Legacy (Stable)' : ''
+  // Becoming linked to a gateway turns its feature on; the user may still turn it off afterwards.
+  const msrLock = msrSetup(next).lock
+  if (msrLock !== null && msrLock !== msrSetup(current).lock) next.msr = true
+  const mobyLock = mobySetup(next).lock
+  if (mobyLock !== null && mobyLock !== mobySetup(current).lock) next.moby = true
+  if (patch.msr === false) next.msrGateway = ''
+  if (patch.moby === false) next.mobyGateway = ''
   if (!needsPorticoCredentials(next)) CREDENTIAL_FIELDS.forEach((field) => { next[field] = '' })
   return next
 }
 
 export function paymentSettingsComplete(settings: PaymentSettings) {
   if (!settings.transaction || !settings.onlineGateway) return false
+  if (settings.msr && !getMsrGatewayField(settings).value) return false
+  if (settings.moby && !getMobyGatewayField(settings).value) return false
   return !needsPorticoCredentials(settings) || CREDENTIAL_FIELDS.every((field) => settings[field].trim().length > 0)
 }

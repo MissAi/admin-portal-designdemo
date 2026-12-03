@@ -22,6 +22,8 @@ function SelectField({ label, value, options, placeholder, required, disabled, o
   label: string; value: string; options: readonly string[]; placeholder?: string; required?: boolean; disabled?: boolean; onChange: (value: string) => void
 }>) {
   return <VegaInputSelect
+    // Vega drops a value set in the same update as its source, and ignores a reset to ''; remount in those cases.
+    key={`${options.join('|')}|${value ? 'set' : 'empty'}|${disabled ? 'locked' : 'open'}`}
     label={label}
     aria-label={label}
     selectType="single"
@@ -55,8 +57,8 @@ function CheckField({ label, description, checked, disabled, onChange }: Readonl
 function PaymentForm({ settings, onChange }: Readonly<{
   settings: PaymentSettings; onChange: (patch: Partial<PaymentSettings>) => void
 }>) {
-  const linkedSelect = (label: string, field: LinkedField, key: 'bypass' | 'msrGateway' | 'mobyGateway', placeholder?: string) => <SelectField
-    label={label} value={field.value} options={field.options} placeholder={placeholder} disabled={field.disabled}
+  const linkedSelect = (label: string, field: LinkedField, key: 'bypass' | 'msrGateway' | 'mobyGateway', placeholder?: string, required = false) => <SelectField
+    label={label} value={field.value} options={field.options} placeholder={placeholder} disabled={field.disabled} required={required}
     onChange={(value) => onChange({ [key]: value })} />
   return <div className="payment-form">
     <section className="payment-form__section" aria-labelledby="payment-in-store-title">
@@ -68,9 +70,9 @@ function PaymentForm({ settings, onChange }: Readonly<{
           <SelectField label="PAX Interface" value={settings.paxInterface} options={PAX_INTERFACE_OPTIONS} onChange={(value) => onChange({ paxInterface: value })} />
         </div>}
         <CheckField label="MSR" description="Using MSR transaction in-store." checked={settings.msr} onChange={(checked) => onChange({ msr: checked })} />
-        {linkedSelect('MSR Gateway', getMsrGatewayField(settings), 'msrGateway', 'Select Payment Gateway')}
+        {linkedSelect('MSR Gateway', getMsrGatewayField(settings), 'msrGateway', 'Select Payment Gateway', settings.msr)}
         <CheckField label="Moby" description="Using card reader." checked={settings.moby} onChange={(checked) => onChange({ moby: checked })} />
-        {linkedSelect('Moby Gateway', getMobyGatewayField(settings), 'mobyGateway', 'Select Payment Gateway')}
+        {linkedSelect('Moby Gateway', getMobyGatewayField(settings), 'mobyGateway', 'Select Payment Gateway', settings.moby)}
       </div>
       <CheckField label="Allow Manual Entry for Credit Cards"
         description="Allowing POS users to enter credit cards manually may be accompanied with additional fees."
