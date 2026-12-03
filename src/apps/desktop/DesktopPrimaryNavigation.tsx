@@ -18,6 +18,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+import { useGeniusAI } from './GeniusAIContext'
 import './DesktopPrimaryNavigation.css'
 
 export type PrimaryNavigationScope = 'account' | 'location'
@@ -72,6 +73,7 @@ export function DesktopPrimaryNavigation({
   onClose,
 }: DesktopPrimaryNavigationProps) {
   const navigate = useNavigate()
+  const geniusAI = useGeniusAI()
   const items = scope === 'account' ? ACCOUNT_ITEMS : LOCATION_ITEMS
 
   useEffect(() => {
@@ -119,10 +121,17 @@ export function DesktopPrimaryNavigation({
             <span aria-hidden="true">⌄</span>
           </button>
         </div>
-        <div className="desktop-primary-navigation__genius">
+        <button
+          type="button"
+          className="desktop-primary-navigation__genius"
+          onClick={(event) => {
+            geniusAI.open(event.currentTarget)
+            onClose()
+          }}
+        >
           <Sparkles aria-hidden="true" />
           <span>Genius AI</span>
-        </div>
+        </button>
         <nav aria-label={`${scope === 'account' ? 'Account' : 'Location'} primary sections`}>
           <ul>
             {items.map((item) => {

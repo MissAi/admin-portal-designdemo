@@ -8,7 +8,9 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "smoke": "node scripts/smoke-check.mjs"
+    "smoke": "node scripts/smoke-check.mjs",
+    "test:payment-gateway": "node scripts/payment-gateway-check.mjs",
+    "test:scheduled-shifts": "node scripts/scheduled-shifts-check.mjs"
   },
   "dependencies": {
     "@globalpayments/vega-react": "^2.93.0",

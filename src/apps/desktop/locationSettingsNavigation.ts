@@ -8,6 +8,8 @@ export function getDedicatedLocationSetupPath(section: string): string | undefin
   switch (section) {
     case PAYMENT_BASED_PRICING_SECTIONS[0]: return '/d/payment-based-pricing-1'
     case PAYMENT_BASED_PRICING_SECTIONS[1]: return '/d/payment-based-pricing-2'
+    case 'Payment Gateway': return '/d/payment-gateway'
+    case 'Scheduled Shifts': return '/d/scheduled-shifts'
   }
 }
 

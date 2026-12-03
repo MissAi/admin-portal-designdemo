@@ -1,4 +1,7 @@
 .desktop-global-header {
+  position: sticky;
+  z-index: 40;
+  top: 0;
   display: flex;
   width: 100%;
   min-width: 0;
@@ -7,7 +10,7 @@
   align-self: stretch;
   min-height: 84px;
   padding: 16px 24px 8px;
-  background: transparent;
+  background: var(--desktop-page-background);
   color: #04041c;
 }
 
@@ -83,9 +86,16 @@
 }
 
 .desktop-global-header__genius-mark {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
   color: #262aff;
-  font-size: 20px;
-  line-height: 1;
+}
+
+.desktop-global-header__genius {
+  border-color: #262aff;
+  color: #262aff;
+  gap: 8px;
 }
 
 .desktop-global-header__location-wrap {
@@ -195,7 +205,6 @@
     text-overflow: ellipsis;
   }
 
-  .desktop-global-header__genius,
   .desktop-global-header__icon-control,
   .desktop-global-header__avatar {
     display: none;

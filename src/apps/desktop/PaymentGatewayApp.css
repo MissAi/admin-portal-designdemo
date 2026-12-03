@@ -1,0 +1,140 @@
+.payment-settings {
+  gap: 0;
+}
+
+.payment-settings .desktop-settings-area__secondary-header {
+  margin-top: 16px;
+}
+
+/* VegaTabGroup always renders its own content card; panels live in the settings surface instead. */
+.payment-tabs {
+  display: block;
+  width: 100%;
+  height: 38px;
+  overflow: hidden;
+}
+
+.payment-form,
+.payment-form__section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: #04041c;
+}
+
+.payment-form {
+  gap: 32px;
+}
+
+.payment-form h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.payment-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 16px 8px;
+}
+
+.payment-form__full {
+  grid-column: 1 / -1;
+}
+
+/* Matches the VegaInputSelect field box (24px label + 8px gap + 48px control) so paired fields align. */
+.payment-check-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.payment-check-field > span {
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.payment-check-field > span:empty {
+  display: none;
+}
+
+.payment-check-field__control {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid #b9cfe3;
+  border-radius: 6px;
+}
+
+.payment-actions,
+.payment-dialog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+}
+
+.payment-discard {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  padding: 8px;
+  background: transparent;
+  color: #262aff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.payment-discard:disabled {
+  color: #8c8c96;
+  cursor: default;
+}
+
+.payment-discard:focus-visible {
+  outline: 2px solid #262aff;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.payment-discard-action {
+  display: flex;
+  align-items: center;
+}
+
+.payment-discard--labeled {
+  display: none;
+}
+
+@media (min-width: 1800px) {
+  .payment-discard-action__icon {
+    display: none;
+  }
+
+  .payment-discard--labeled {
+    display: inline-flex;
+  }
+}
+
+.payment-save-status {
+  font-size: 13px;
+  color: #425466;
+}
+
+@media (max-width: 767px) {
+  .payment-form__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .payment-settings .desktop-form-layout,
+  .payment-settings .desktop-form-layout__form {
+    padding: 12px;
+  }
+
+  .payment-save-status {
+    max-width: 160px;
+  }
+}

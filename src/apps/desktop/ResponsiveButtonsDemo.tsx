@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FC } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   VegaImageUploader,
   VegaInput,
@@ -13,6 +14,7 @@ import { DesktopItemEditorHeader } from './DesktopItemEditorHeader'
 import { DesktopPageLayout } from './DesktopPageLayout'
 import { DesktopSettingsArea } from './DesktopSettingsArea'
 import { DesktopSideNavigation } from './DesktopSideNavigation'
+import { LOCATION_SETUP_LOCATIONS } from './locationSettingsNavigation'
 import './ResponsiveButtonsDemo.css'
 
 const ICON_BASE = `${import.meta.env.BASE_URL}icons/`
@@ -418,6 +420,7 @@ function ToggleField({
 }
 
 const ResponsiveButtonsDemo: FC = () => {
+  const navigate = useNavigate()
   const [name, setName] = useState('Chocolate Chip Muffins')
   const [shortName, setShortName] = useState('')
   const [description, setDescription] = useState('')
@@ -460,7 +463,12 @@ const ResponsiveButtonsDemo: FC = () => {
       headerProps={{
         title: 'Redwood Grill',
         subtitle: 'Menu',
-        location: 'All Locations',
+        location: 'All locations',
+        locations: LOCATION_SETUP_LOCATIONS,
+        onLocationSelect: (location) => {
+          if (location === 'All locations') return
+          void navigate(`/d/customer-receipt?location=${encodeURIComponent(location)}`)
+        },
       }}
       currentFeatureName="Items"
       primaryNavigation={{ scope: 'account', activeItem: 'Account Menu' }}

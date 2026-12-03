@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Sparkles } from 'lucide-react'
+import { useGeniusAI } from './GeniusAIContext'
 import './DesktopGlobalHeader.css'
 
 const ICON_BASE = `${import.meta.env.BASE_URL}icons/`
@@ -21,6 +23,7 @@ export function DesktopGlobalHeader({
   onMenuClick,
 }: DesktopGlobalHeaderProps) {
   const [locationMenuOpen, setLocationMenuOpen] = useState(false)
+  const geniusAI = useGeniusAI()
 
   const selectLocation = (nextLocation: string) => {
     onLocationSelect?.(nextLocation)
@@ -49,8 +52,11 @@ export function DesktopGlobalHeader({
           type="button"
           className="desktop-global-header__control desktop-global-header__genius"
           aria-label="Genius AI"
+          aria-expanded={geniusAI.isOpen}
+          aria-controls="genius-ai-window"
+          onClick={(event) => geniusAI.open(event.currentTarget)}
         >
-          <span className="desktop-global-header__genius-mark" aria-hidden="true">✦</span>
+          <Sparkles className="desktop-global-header__genius-mark" aria-hidden="true" />
           <span>Genius AI</span>
         </button>
         <div className="desktop-global-header__location-wrap">
